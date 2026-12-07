@@ -5,4 +5,5 @@
 	branch = derivatives
 [submodule "workspace"]
 	path = workspace
-	url = ./workspace
+	url = ../content-id-to-nwb-file.git
+	datalad-url = https://github.com/ember-cache/content-id-to-nwb-file.git
