@@ -1,0 +1,36 @@
+# The complete declarative description of this cache.
+#
+# One file, read by both the shared orchestration and this cache's own update code, so the two
+# cannot disagree. It replaces what used to be spread across `code/update_pipeline.sh` (the input
+# subdataset URL, path and branch, the output file name, the entry point), the update workflow
+# (the image reference), `dataset_description.json`, and the constants at the top of
+# `code/update.py`.
+
+[cache]
+name = "content-id-to-nwb-file"
+
+# This cache describes the EMBER archive rather than DANDI. EMBER runs the DANDI archive software
+# with its own bucket and API, so this one key points the shared S3 and API helpers at those and
+# derives the image, this repository and every input from the `ember-cache` organization.
+archive = "ember"
+
+# Upstream cache, registered as a DataLad input subdataset and pinned in every run's provenance,
+# so each result records the exact input commit it was computed from.
+#
+# `records` because this cache re-emits the upstream lines as they are, rather than merging them
+# into one mapping: each line is `{content_id: {dandiset_id: path}}` and stays that way.
+[[inputs]]
+name = "content-id-to-usage-dandiset-path"
+format = "records"
+
+# No `[operations.update] limit`, and that is a statement rather than an omission. Every
+# cache declares how much work one scheduled run does, because that is how it meters a
+# backlog across crons. This one has no backlog: it is a string test over a file already in
+# hand, so each run does all of the work there is and there is nothing for a limit to say.
+# `--testing` therefore changes only where the output is written.
+
+# The published branches describe this repository as a BIDS study dataset, through a
+# `dataset_description.json` with `DatasetType: "study"`. The pipeline renders that file from this
+# section at the start of every run, so the repository no longer carries it.
+[description]
+authors = ["Cody Baker"]
